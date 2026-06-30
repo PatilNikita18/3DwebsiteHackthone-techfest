@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DevForge 2026 · 3D Techfest</title>
+    <meta name="description" content="DevForge 2026 — a 48-hour hackathon. Launch your career." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;900&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ---- tokens ---- */
+        :root {
+            --void: #0a0c10;
+            --panel: #11161f;
+            --panel-2: #171e2b;
+            --line: rgba(140, 170, 210, 0.12);
+            --line-bright: rgba(0, 230, 200, 0.25);
+            --ignition: #f77f00;
+            --ignition-dim: rgba(247, 127, 0, 0.18);
+            --signal: #00e6c8;
+            --signal-dim: rgba(0, 230, 200, 0.12);
+            --ink: #edf2f9;
+            --mute: #8895b0;
+            --mute-2: #4a5a74;
+            --f-display: 'Unbounded', sans-serif;
+            --f-body: 'Archivo', sans-serif;
+            --f-mono: 'JetBrains Mono', monospace;
+            --container: 1180px;
+            --gutter: clamp(20px, 5vw, 64px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--void);
+            color: var(--ink);
+            font-family: var(--f-body);
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: var(--signal);
+            color: var(--void);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        img,
+        svg {
+            display: block;
+            max-width: 100%;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--signal);
+            outline-offset: 3px;
+            border-radius: 2px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--void);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--mute-2);
+            border-radius: 6px;
+        }
+
+        /* ---- navbar ---- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 14px var(--gutter);
+            background: rgba(10, 12, 16, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .navbar .brand {
+            font-family: var(--f-display);
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+
+        .navbar .brand span {
+            color: var(--signal);
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar .nav-links a {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--mute);
+            transition: color 0.25s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active {
+            color: var(--signal);
+        }
+
+        .navbar .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1.5px;
+            background: var(--signal);
+            transition: width 0.3s ease;
+        }
+
+        .navbar .nav-links a:hover::after,
+        .navbar .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .navbar .nav-cta {
+            font-family: var(--f-mono);
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            background: var(--ignition);
+            color: #0a0800;
+            border-radius: 2px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .navbar .nav-cta:hover {
+            background: #ff8c2a;
+            box-shadow: 0 0 24px var(--ignition-dim);
+            transform: translateY(-1px);
+        }
+
+        .navbar .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+
+        .navbar .hamburger span {
+            width: 24px;
+            height: 2px;
+            background: var(--ink);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .navbar .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: flex-start;
+                padding-top: 14px;
+                gap: 14px;
+                border-top: 1px solid var(--line);
+            }
+
+            .navbar .nav-links.open {
+                display: flex;
+            }
+
+            .navbar .hamburger {
+                display: flex;
+            }
+
+            .navbar .nav-cta {
+                margin-top: 4px;
+            }
+        }
+
+        .eyebrow {
+            font-family: var(--f-mono);
+            font-size: 12px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--signal);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background: var(--signal);
+            border-radius: 1px;
+            box-shadow: 0 0 8px var(--signal);
+            flex: none;
+        }
+
+        .display {
+            font-family: var(--f-display);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 0.96;
+            margin: 0;
+        }
+
+        .mono {
+            font-family: var(--f-mono);
+        }
+
+        /* 3D canvas */
+        #bg-canvas-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at 50% 30%, #121a28 0%, #0a0c10 70%, #05070a 100%);
+        }
+
+        #bg-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #scene-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+        }
+
+        #scene-grain {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0px, transparent 1px, transparent 2px);
+            animation: grainy 1.4s steps(2) infinite;
+        }
+
+        @keyframes grainy {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(2px);
+            }
+        }
+
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: var(--void);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #preloader.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .pre-mark {
+            font-family: var(--f-display);
+            font-weight: 900;
+            font-size: 16px;
+            letter-spacing: 0.2em;
+        }
+
+        .pre-mark span {
+            color: var(--signal);
+        }
+
+        .pre-bar {
+            width: min(260px, 60vw);
+            height: 2px;
+            background: var(--line);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pre-bar::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--p, 0%);
+            background: var(--ignition);
+            box-shadow: 0 0 12px var(--ignition);
+            transition: width 0.15s linear;
+        }
+
+        .pre-pct {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            color: var(--mute);
+            letter-spacing: .15em;
+        }
+
+        #cursor {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 250;
+            pointer-events: none;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--signal);
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-ring {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--signal);
+            transform: translate(-50%, -50%) scale(1);
+            transition: width .25s ease, height .25s ease, opacity .25s ease;
+            opacity: .6;
+        }
+
+        #cursor.is-active .cursor-ring {
+            width: 64px;
+            height: 64px;
+            opacity: 1;
+            border-color: var(--ignition);
+        }
+
+        #cursor.is-active .cursor-dot {
+            background: var(--ignition);
+        }
+
+        @media (hover:none),
+        (pointer:coarse) {
+            #cursor {
+                display: none;
+            }
+        }
+
+        /* HUD */
+        #hud {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .hud-corner {
+            position: absolute;
+            font-family: var(--f-mono);
+            font-size: 10.5px;
+            letter-spacing: .12em;
+            color: var(--mute);
+            line-height: 1.6;
+        }
+
+        .hud-tl {
+            top: 18px;
+            left: 18px;
+        }
+
+        .hud-tr {
+            top: 18px;
+            right: 18px;
+            text-align: right;
+        }
+
+        .hud-bl {
+            bottom: 18px;
+            left: 18px;
+        }
+
+        .hud-br {
+            bottom: 18px;
+            right: 18px;
+            text-align: right;
+        }
+
+        .hud-corner b {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .hud-corner .hud-accent {
+            color: var(--signal);
+        }
+
+        .hud-label {
+            color: var(--mute-2);
+        }
+
+        .hud-bracket {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            pointer-events: none;
+            border: 1.5px solid var(--line-bright);
+        }
+
+        .hud-bracket.tl {
+            top: 12px;
+            left: 12px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .hud-bracket.tr {
+            top: 12px;
+            right: 12px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .hud-bracket.bl {
+            bottom: 12px;
+            left: 12px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .hud-bracket.br {
+            bottom: 12px;
+            right: 12px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--signal);
+            box-shadow: 0 0 6px var(--signal);
+            animation: blink 1.6s ease-in-out infinite;
+            margin-right: 6px;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .25;
+            }
+        }
+
+        #scroll-rail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 100%;
+            z-index: 70;
+            background: rgba(255, 255, 255, 0.04);
+            pointer-events: none;
+        }
+
+        #scroll-rail i {
+            display: block;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--ignition), var(--signal));
+        }
+
+        #phase-nav {
+            position: fixed;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            pointer-events: auto;
+        }
+
+        #phase-nav button {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            border: 1px solid var(--mute-2);
+            transition: all .3s ease;
+            position: relative;
+        }
+
+        #phase-nav button::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--f-mono);
+            font-size: 10px;
+            letter-spacing: .12em;
+            color: var(--mute);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity .2s ease;
+        }
+
+        #phase-nav button:hover::after {
+            opacity: 1;
+        }
+
+        #phase-nav button.active {
+            background: var(--signal);
+            border-color: var(--signal);
+            box-shadow: 0 0 8px var(--signal);
+        }
+
+        @media (max-width: 860px) {
+            #phase-nav {
+                display: none;
+            }
+        }
+
+        #ticker {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 55;
+            background: rgba(5, 7, 13, 0.7);
+            backdrop-filter: blur(6px);
+            border-top: 1px solid var(--line);
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 7px 0;
+            pointer-events: none;
+        }
+
+        #ticker .ticker-track {
+            display: inline-flex;
+            gap: 48px;
+            animation: ticker 32s linear infinite;
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            color: var(--mute);
+            text-transform: uppercase;
+        }
+
+        #ticker .ticker-track span b {
+            color: var(--signal);
+            font-weight: 600;
+        }
+
+        @keyframes ticker {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 640px) {
+            #ticker {
+                display: none;
+            }
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            padding-top: 74px;
+        }
+
+        .phase {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 60px var(--gutter) 80px;
+            scroll-margin-top: 74px;
+        }
+
+        .phase__inner {
+            width: 100%;
+            max-width: var(--container);
+            margin: 0 auto;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity .8s cubic-bezier(.16, .8, .3, 1), transform .8s cubic-bezier(.16, .8, .3, 1);
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-d1 {
+            transition-delay: .08s;
+        }
+
+        .reveal-d2 {
+            transition-delay: .16s;
+        }
+
+        .reveal-d3 {
+            transition-delay: .24s;
+        }
+
+        .reveal-d4 {
+            transition-delay: .32s;
+        }
+
+        .btn {
+            font-family: var(--f-mono);
+            font-size: 12px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            padding: 16px 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--line-bright);
+            transition: all .25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn--primary {
+            background: var(--ignition);
+            color: #0a0800;
+            border-color: var(--ignition);
+            font-weight: 600;
+        }
+
+        .btn--primary:hover {
+            background: #ff8c2a;
+            box-shadow: 0 0 28px var(--ignition-dim);
+            transform: translateY(-2px);
+        }
+
+        .btn--ghost {
+            color: var(--ink);
+        }
+
+        .btn--ghost:hover {
+            background: var(--signal-dim);
+            border-color: var(--signal);
+            color: var(--signal);
+        }
+
+        #phase-00 {
+            padding-top: 20px;
+        }
+
+        .hero-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .hero-eyebrow-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .hero-mark {
+            font-size: clamp(60px, 14vw, 150px);
+            background: linear-gradient(180deg, #fff 0%, var(--ink) 40%, var(--mute) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            font-family: var(--f-mono);
+            font-size: clamp(12px, 1.6vw, 15px);
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--mute);
+            margin-top: 8px;
+        }
+
+        .hero-sub .college-tag {
+            color: var(--signal);
+        }
+
+        .telemetry-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            border: 1px solid var(--line);
+            margin-top: 36px;
+            background: var(--line);
+        }
+
+        .telemetry-cell {
+            background: rgba(8, 11, 18, 0.82);
+            padding: 16px 18px;
+        }
+
+        .telemetry-cell .t-label {
+            font-family: var(--f-mono);
+            font-size: 10px;
+            letter-spacing: .16em;
+            color: var(--mute-2);
+            text-transform: uppercase;
+        }
+
+        .telemetry-cell .t-value {
+            font-family: var(--f-mono);
+            font-size: clamp(16px, 2.2vw, 22px);
+            color: var(--signal);
+            margin-top: 6px;
+        }
+
+        @media (max-width:760px) {
+            .telemetry-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .countdown-row {
+            display: flex;
+            gap: clamp(10px, 3vw, 28px);
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .cd-unit .cd-num {
+            font-family: var(--f-display);
+            font-weight: 700;
+            font-size: clamp(30px, 5vw, 52px);
+            color: var(--ink);
+            line-height: 1;
+        }
+
+        .cd-unit .cd-lab {
+            font-family: var(--f-mono);
+            font-size: 10px;
+            letter-spacing: .18em;
+            color: var(--mute);
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        .scroll-cue {
+            position: absolute;
+            bottom: 64px;
+            left: var(--gutter);
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: .2em;
+            color: var(--signal);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            animation: cuepulse 2s ease-in-out infinite;
+        }
+
+        @keyframes cuepulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            50% {
+                opacity: .4;
+                transform: translateY(6px);
+            }
+        }
+
+        @media (max-width:640px) {
+            .scroll-cue {
+                bottom: 84px;
+            }
+        }
+
+        .briefing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        @media (max-width:880px) {
+            .briefing-grid {
+                grid-template-columns: 1fr;
+                gap: 36px;
+            }
+        }
+
+        .briefing-copy {
+            color: var(--mute);
+            font-size: 16px;
+            line-height: 1.75;
+            max-width: 50ch;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: var(--line);
+            border: 1px solid var(--line);
+            margin-top: 8px;
+        }
+
+        .stat-cell {
+            background: rgba(8, 11, 18, 0.82);
+            padding: 22px 20px;
+        }
+
+        .stat-cell .s-val {
+            font-family: var(--f-display);
+            font-weight: 700;
+            font-size: clamp(24px, 3.4vw, 34px);
+            color: var(--ignition);
+        }
+
+        .stat-cell .s-lab {
+            font-family: var(--f-mono);
+            font-size: 10px;
+            letter-spacing: .14em;
+            color: var(--mute);
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(32px, 5vw, 52px);
+            max-width: 560px;
+        }
+
+        .section-head p {
+            color: var(--mute);
+            max-width: 340px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .pod-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--line);
+            border: 1px solid var(--line);
+        }
+
+        @media (max-width:900px) {
+            .pod-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width:560px) {
+            .pod-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pod-card {
+            background: rgba(8, 11, 18, 0.82);
+            padding: 26px 22px;
+            text-align: left;
+            cursor: pointer;
+            transition: background .25s ease;
+            position: relative;
+        }
+
+        .pod-card:hover,
+        .pod-card:focus-visible {
+            background: rgba(0, 230, 200, 0.06);
+        }
+
+        .pod-card .p-idx {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            color: var(--mute-2);
+        }
+
+        .pod-card .p-name {
+            font-family: var(--f-display);
+            font-weight: 700;
+            font-size: 22px;
+            margin: 10px 0 4px;
+        }
+
+        .pod-card .p-tag {
+            font-family: var(--f-mono);
+            font-size: 10px;
+            letter-spacing: .12em;
+            color: var(--signal);
+            text-transform: uppercase;
+        }
+
+        .pod-card .p-meta {
+            margin-top: 16px;
+            display: flex;
+            gap: 14px;
+            font-family: var(--f-mono);
+            font-size: 10.5px;
+            color: var(--mute);
+        }
+
+        .pod-card .p-arrow {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            color: var(--mute-2);
+            transition: transform .25s ease, color .25s ease;
+        }
+
+        .pod-card:hover .p-arrow {
+            transform: translate(3px, -3px);
+            color: var(--ignition);
+        }
+
+        .day-block {
+            margin-bottom: 44px;
+        }
+
+        .day-head {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .day-head .day-num {
+            font-family: var(--f-display);
+            font-weight: 800;
+            font-size: 30px;
+            color: var(--ignition);
+        }
+
+        .day-head .day-title {
+            font-family: var(--f-mono);
+            font-size: 12px;
+            letter-spacing: .18em;
+            color: var(--mute);
+            text-transform: uppercase;
+        }
+
+        .day-list {
+            border-top: 1px solid var(--line);
+        }
+
+        .day-item {
+            display: grid;
+            grid-template-columns: 96px 1fr;
+            gap: 18px;
+            padding: 13px 4px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .day-item .d-time {
+            font-family: var(--f-mono);
+            font-size: 12px;
+            color: var(--signal);
+        }
+
+        .day-item .d-event {
+            font-size: 14.5px;
+            color: var(--ink);
+        }
+
+        .partner-tier {
+            margin-bottom: 38px;
+        }
+
+        .partner-tier .pt-label {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: .18em;
+            color: var(--mute);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .partner-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--line);
+            border: 1px solid var(--line);
+        }
+
+        @media (max-width:760px) {
+            .partner-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .partner-slot {
+            background: rgba(8, 11, 18, 0.82);
+            padding: 30px 16px;
+            text-align: center;
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: .1em;
+            color: var(--mute-2);
+        }
+
+        .dock-wrap {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .dock-wrap h2 {
+            font-size: clamp(36px, 6vw, 64px);
+        }
+
+        .dock-wrap p {
+            color: var(--mute);
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 20px auto 36px;
+            max-width: 48ch;
+        }
+
+        .register-form {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 24px;
+            text-align: left;
+            background: rgba(8, 11, 18, 0.6);
+            padding: 32px 28px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+        }
+
+        .register-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .register-form label {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: .1em;
+            color: var(--mute);
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .register-form input,
+        .register-form select {
+            width: 100%;
+            background: var(--void);
+            border: 1px solid var(--line);
+            padding: 12px 14px;
+            color: var(--ink);
+            font-family: var(--f-body);
+            font-size: 14px;
+            border-radius: 2px;
+            transition: border .2s ease;
+        }
+
+        .register-form input:focus,
+        .register-form select:focus {
+            border-color: var(--signal);
+            outline: none;
+        }
+
+        .register-form .btn {
+            grid-column: 1 / -1;
+            justify-self: center;
+            margin-top: 12px;
+        }
+
+        .comms-row {
+            margin-top: 48px;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-family: var(--f-mono);
+            font-size: 12px;
+            color: var(--mute);
+        }
+
+        .comms-row a:hover {
+            color: var(--signal);
+        }
+
+        .footer {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 12, 16, 0.6);
+            backdrop-filter: blur(4px);
+            border-top: 1px solid var(--line);
+            padding: 48px var(--gutter) 100px;
+            margin-top: 20px;
+        }
+
+        .footer-inner {
+            max-width: var(--container);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-brand .brand {
+            font-family: var(--f-display);
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .footer-brand .brand span {
+            color: var(--signal);
+        }
+
+        .footer-brand p {
+            color: var(--mute);
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 280px;
+        }
+
+        .footer-col h4 {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--signal);
+            margin-bottom: 16px;
+        }
+
+        .footer-col a {
+            display: block;
+            color: var(--mute);
+            font-size: 13px;
+            line-height: 2.2;
+            transition: color 0.25s ease;
+        }
+
+        .footer-col a:hover {
+            color: var(--ink);
+        }
+
+        .footer-bottom {
+            max-width: var(--container);
+            margin: 32px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-family: var(--f-mono);
+            font-size: 10.5px;
+            letter-spacing: .08em;
+            color: var(--mute-2);
+        }
+
+        @media (max-width: 768px) {
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+            }
+
+            .footer-brand {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-inner {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(3, 4, 8, 0.78);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s ease, visibility .3s ease;
+            padding: 24px;
+        }
+
+        #modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #modal-panel {
+            width: min(560px, 100%);
+            background: var(--panel-2);
+            border: 1px solid var(--line-bright);
+            padding: 38px clamp(24px, 4vw, 44px);
+            position: relative;
+            transform: translateY(18px) scale(.98);
+            opacity: 0;
+            transition: transform .35s cubic-bezier(.16, .8, .3, 1), opacity .35s ease;
+            max-height: 84vh;
+            overflow-y: auto;
+        }
+
+        #modal-overlay.active #modal-panel {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        #modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--mute);
+            background: transparent;
+        }
+
+        #modal-close:hover {
+            color: var(--ignition);
+            border-color: var(--ignition);
+        }
+
+        #modal-panel .m-idx {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            color: var(--signal);
+            letter-spacing: .14em;
+        }
+
+        #modal-panel .m-name {
+            font-family: var(--f-display);
+            font-weight: 800;
+            font-size: clamp(26px, 4vw, 36px);
+            margin: 12px 0 2px;
+        }
+
+        #modal-panel .m-tag {
+            font-family: var(--f-mono);
+            font-size: 11px;
+            color: var(--mute);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        #modal-panel .m-desc {
+            margin-top: 20px;
+            color: var(--ink);
+            font-size: 14.5px;
+            line-height: 1.7;
+        }
+
+        #modal-panel .m-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--line);
+            border: 1px solid var(--line);
+            margin-top: 24px;
+        }
+
+        #modal-panel .m-meta div {
+            background: rgba(8, 11, 18, 0.9);
+            padding: 14px 12px;
+        }
+
+        #modal-panel .m-meta .mm-lab {
+            font-family: var(--f-mono);
+            font-size: 9.5px;
+            letter-spacing: .12em;
+            color: var(--mute-2);
+            text-transform: uppercase;
+        }
+
+        #modal-panel .m-meta .mm-val {
+            font-family: var(--f-mono);
+            font-size: 14px;
+            color: var(--ignition);
+            margin-top: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .reveal,
+            .reveal.in {
+                transition: none !important;
+                transform: none !important;
+                opacity: 1 !important;
+            }
+
+            #ticker .ticker-track {
+                animation: none;
+            }
+
+            .scroll-cue,
+            .status-dot {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="pre-mark">DEV<span>FORGE</span> // 2026</div>
+        <div class="pre-bar"></div>
+        <div class="pre-pct">INITIALIZING <span id="pre-pct-num">0</span>%</div>
+    </div>
+
+    <!-- 3D BACKGROUND -->
+    <div id="bg-canvas-wrap"><canvas id="bg-canvas"></canvas></div>
+    <div id="scene-overlay"></div>
+    <div id="scene-grain"></div>
+
+    <!-- CURSOR -->
+    <div id="cursor">
+        <div class="cursor-ring"></div>
+        <div class="cursor-dot"></div>
+    </div>
+
+    <!-- SCROLL RAIL -->
+    <div id="scroll-rail"><i id="scroll-rail-fill"></i></div>
+
+    <!-- HUD -->
+    <div id="hud">
+        <div class="hud-bracket tl"></div>
+        <div class="hud-bracket tr"></div>
+        <div class="hud-bracket bl"></div>
+        <div class="hud-bracket br"></div>
+        <div class="hud-corner hud-tl">
+            <div class="hud-label">MISSION CLOCK · IST</div>
+            <div><b id="hud-clock">00:00:00</b></div>
+        </div>
+        <div class="hud-corner hud-tr">
+            <div class="hud-label">PHASE</div>
+            <div><b id="hud-phase">00</b> <span class="hud-label">/ 05</span></div>
+            <div class="hud-accent" id="hud-phase-name">LAUNCH</div>
+        </div>
+        <div class="hud-corner hud-bl">
+            <div class="hud-label">COORDINATES</div>
+            <div><b id="hud-vector">18.52N · 73.86E</b></div>
+        </div>
+        <div class="hud-corner hud-br">
+            <div><span class="status-dot"></span><b>ALL SYSTEMS NOMINAL</b></div>
+            <div class="hud-label">SCROLL <span class="hud-accent" id="hud-scroll-pct">0%</span></div>
+        </div>
+    </div>
+
+    <!-- PHASE NAV -->
+    <nav id="phase-nav" aria-label="Phase navigation">
+        <button data-target="phase-00" data-label="00 · LAUNCH" class="active"></button>
+        <button data-target="phase-01" data-label="01 · BRIEFING"></button>
+        <button data-target="phase-02" data-label="02 · TRACKS"></button>
+        <button data-target="phase-03" data-label="03 · SCHEDULE"></button>
+        <button data-target="phase-04" data-label="04 · SPONSORS"></button>
+        <button data-target="phase-05" data-label="05 · REGISTER"></button>
+    </nav>
+
+    <!-- TICKER -->
+    <div id="ticker">
+        <div class="ticker-track">
+            <span>REGISTRATIONS <b>OPEN</b> · DEADLINE 15 JUNE</span>
+            <span><b>₹2,50,000</b> PRIZE POOL</span>
+            <span>48 HOURS · <b>CODE</b> · BUILD · DEPLOY</span>
+            <span><b>15+</b> EVENTS</span>
+            <span>DEVFORGE <b>'26</b> · PUNE, INDIA</span>
+            <span>REGISTRATIONS <b>OPEN</b> · DEADLINE 15 JUNE</span>
+            <span><b>₹2,50,000</b> PRIZE POOL</span>
+            <span>48 HOURS · <b>CODE</b> · BUILD · DEPLOY</span>
+            <span><b>15+</b> EVENTS</span>
+            <span>DEVFORGE <b>'26</b> · DHULE, INDIA</span>
+        </div>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="brand">DEV<span>FORGE</span></div>
+        <button class="hamburger" aria-label="Toggle menu" id="hamburgerBtn">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <a href="#phase-00" class="active">Launch</a>
+            <a href="#phase-01">Briefing</a>
+            <a href="#phase-02">Tracks</a>
+            <a href="#phase-03">Schedule</a>
+            <a href="#phase-04">Sponsors</a>
+            <a href="#phase-05" class="nav-cta">Register</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- PHASE 00 — HERO -->
+        <section class="phase" id="phase-00">
+            <div class="phase__inner hero-grid">
+                <div class="hero-eyebrow-row reveal in">
+                    <div class="eyebrow">DEVFORGE 2026 · 48HR HACKATHON</div>
+                </div>
+                <h1 class="display hero-mark reveal in">DEVFORGE'26</h1>
+                <div class="hero-sub reveal in reveal-d1">
+                    DHULE · INDIA · <span class="college-tag">SVKM'IOT</span>
+                </div>
+
+                <div class="telemetry-row reveal in reveal-d2">
+                    <div class="telemetry-cell">
+                        <div class="t-label">Teams</div>
+                        <div class="t-value" id="tm-teams">120+</div>
+                    </div>
+                    <div class="telemetry-cell">
+                        <div class="t-label">Hackers</div>
+                        <div class="t-value" id="tm-hackers">500+</div>
+                    </div>
+                    <div class="telemetry-cell">
+                        <div class="t-label">Mentors</div>
+                        <div class="t-value" id="tm-mentors">24</div>
+                    </div>
+                    <div class="telemetry-cell">
+                        <div class="t-label">Tracks</div>
+                        <div class="t-value" id="tm-tracks">6</div>
+                    </div>
+                </div>
+
+                <div class="reveal in reveal-d3">
+                    <div class="eyebrow" style="margin-top:32px;margin-bottom:14px;">COUNTDOWN TO KICKOFF</div>
+                    <div class="countdown-row mono" id="countdown">
+                        <div class="cd-unit">
+                            <div class="cd-num" id="cd-d">00</div>
+                            <div class="cd-lab">Days</div>
+                        </div>
+                        <div class="cd-unit">
+                            <div class="cd-num" id="cd-h">00</div>
+                            <div class="cd-lab">Hours</div>
+                        </div>
+                        <div class="cd-unit">
+                            <div class="cd-num" id="cd-m">00</div>
+                            <div class="cd-lab">Min</div>
+                        </div>
+                        <div class="cd-unit">
+                            <div class="cd-num" id="cd-s">00</div>
+                            <div class="cd-lab">Sec</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-cue">↓ SCROLL TO IGNITE</div>
+        </section>
+
+        <!-- PHASE 01 — BRIEFING -->
+        <section class="phase" id="phase-01">
+            <div class="phase__inner">
+                <div class="eyebrow reveal">PHASE 01 · MISSION BRIEF</div>
+                <div class="briefing-grid">
+                    <div class="reveal reveal-d1">
+                        <h2 class="display">BUILD<br>THE FUTURE</h2>
+                    </div>
+                    <div class="reveal reveal-d2">
+                        <p class="briefing-copy">
+                            DevForge 2026 is a 48-hour hackathon where developers, designers, and creators come together
+                            to build impactful software. From AI to Web3, full-stack to mobile — all disciplines
+                            welcome.
+                        </p>
+                        <p class="briefing-copy" style="margin-top:16px;">
+                            No slides, no fluff: working prototypes, live demos, and code that ships. Industry mentors,
+                            good coffee, and a prize pool to match the ambition.
+                        </p>
+                        <div class="stat-grid">
+                            <div class="stat-cell">
+                                <div class="s-val">48 Hrs</div>
+                                <div class="s-lab">Build Time</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="s-val">₹2.5L</div>
+                                <div class="s-lab">Prize Pool</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="s-val">25+</div>
+                                <div class="s-lab">Projects</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="s-val">15+</div>
+                                <div class="s-lab">Events</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHASE 02 — TRACKS -->
+        <section class="phase" id="phase-02">
+            <div class="phase__inner">
+                <div class="eyebrow reveal">PHASE 02 · TRACKS</div>
+                <div class="section-head reveal reveal-d1">
+                    <h2 class="display">SIX TRACKS.<br>ONE ARENA.</h2>
+                    <p>Choose your domain — each track has its own challenge and prize.</p>
+                </div>
+                <div class="pod-grid reveal reveal-d2" id="pod-grid"></div>
+            </div>
+        </section>
+
+        <!-- PHASE 03 — SCHEDULE -->
+        <section class="phase" id="phase-03">
+            <div class="phase__inner">
+                <div class="eyebrow reveal">PHASE 03 · FLIGHT PLAN</div>
+                <div class="section-head reveal reveal-d1">
+                    <h2 class="display">48-HOUR<br>ORBIT</h2>
+                    <p>Full schedule — all times IST. Build, pitch, celebrate.</p>
+                </div>
+                <div class="day-block reveal reveal-d2">
+                    <div class="day-head">
+                        <div class="day-num">01</div>
+                        <div class="day-title">Kickoff</div>
+                    </div>
+                    <div class="day-list">
+                        <div class="day-item">
+                            <div class="d-time">09:00</div>
+                            <div class="d-event">Registration &amp; Check-in</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">10:30</div>
+                            <div class="d-event">Opening Ceremony &amp; Keynote</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">11:00</div>
+                            <div class="d-event">Hackathon Begins · Problem Statement Release</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">14:00</div>
+                            <div class="d-event">Workshop: API-first Design</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">19:00</div>
+                            <div class="d-event">Mid-checkpoint · Mentor Round 1</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="day-block reveal reveal-d3">
+                    <div class="day-head">
+                        <div class="day-num">02</div>
+                        <div class="day-title">Deep Build</div>
+                    </div>
+                    <div class="day-list">
+                        <div class="day-item">
+                            <div class="d-time">09:00</div>
+                            <div class="d-event">Stand-up · Team Sync</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">13:00</div>
+                            <div class="d-event">Workshop: Deploying with Confidence</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">18:00</div>
+                            <div class="d-event">Final Submission Cutoff</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">20:00</div>
+                            <div class="d-event">Demos &amp; Judging Round 1</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="day-block reveal reveal-d4">
+                    <div class="day-head">
+                        <div class="day-num">03</div>
+                        <div class="day-title">Finals</div>
+                    </div>
+                    <div class="day-list">
+                        <div class="day-item">
+                            <div class="d-time">09:00</div>
+                            <div class="d-event">Top 10 Project Presentations</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">12:00</div>
+                            <div class="d-event">Prize Distribution &amp; Closing</div>
+                        </div>
+                        <div class="day-item">
+                            <div class="d-time">14:00</div>
+                            <div class="d-event">Afterparty · Networking</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHASE 04 — PARTNERS -->
+        <section class="phase" id="phase-04">
+            <div class="phase__inner">
+                <div class="eyebrow reveal">PHASE 04 · TRANSMISSION</div>
+                <div class="section-head reveal reveal-d1">
+                    <h2 class="display">SIGNAL<br>SOURCES</h2>
+                    <p>Our partners and sponsors — powering the forge.</p>
+                </div>
+                <div class="partner-tier reveal reveal-d2">
+                    <span class="pt-label">Title Partner</span>
+                    <div class="partner-row" style="grid-template-columns:1fr;">
+                        <div class="partner-slot">[ TITLE PARTNER LOGO ]</div>
+                    </div>
+                </div>
+                <div class="partner-tier reveal reveal-d3">
+                    <span class="pt-label">Associate Partners</span>
+                    <div class="partner-row" style="grid-template-columns:repeat(3,1fr);">
+                        <div class="partner-slot">[ ASSOCIATE 01 ]</div>
+                        <div class="partner-slot">[ ASSOCIATE 02 ]</div>
+                        <div class="partner-slot">[ ASSOCIATE 03 ]</div>
+                    </div>
+                </div>
+                <div class="partner-tier reveal reveal-d4">
+                    <span class="pt-label">Community Partners</span>
+                    <div class="partner-row">
+                        <div class="partner-slot">[ COMMUNITY 01 ]</div>
+                        <div class="partner-slot">[ COMMUNITY 02 ]</div>
+                        <div class="partner-slot">[ COMMUNITY 03 ]</div>
+                        <div class="partner-slot">[ COMMUNITY 04 ]</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHASE 05 — REGISTER -->
+        <section class="phase" id="phase-05">
+            <div class="phase__inner dock-wrap">
+                <div class="eyebrow reveal" style="justify-content:center;">PHASE 05 · DOCKING</div>
+                <h2 class="display reveal reveal-d1">CLEAR FOR<br>REGISTRATION</h2>
+                <p class="reveal reveal-d2">Solo or squad — choose your track, lock your spot. Limited seats.</p>
+
+                <div class="register-form reveal reveal-d3" id="register-form">
+                    <div><label>Full Name</label><input type="text" placeholder="e.g. Ada Lovelace" /></div>
+                    <div><label>Email</label><input type="email" placeholder="ada@devforge.in" /></div>
+                    <div><label>College / Institute</label><input type="text" placeholder="Your college" /></div>
+                    <div><label>Team Size</label>
+                        <select>
+                            <option value="1">1 (Solo)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                    <div class="full-width"><label>Track Preference</label>
+                        <select>
+                            <option>AI / ML</option>
+                            <option>Web3 & Blockchain</option>
+                            <option>Full Stack Web</option>
+                            <option>Mobile Apps</option>
+                            <option>DevOps & Cloud</option>
+                            <option>Open Innovation</option>
+                        </select>
+                    </div>
+                    <div class="full-width"><label>Short Pitch (why you?)</label><input type="text"
+                            placeholder="I build things that matter." /></div>
+                    <button class="btn btn--primary" style="grid-column:1/-1; justify-self:center;">SUBMIT REGISTRATION
+                        →</button>
+                </div>
+
+                <div class="comms-row reveal reveal-d4">
+                    <a href="mailto:devforge@yourcollege.edu">EMAIL · devforge@yourcollege.edu</a>
+                    <a href="#">INSTAGRAM · @devforge.26</a>
+                    <a href="#">DISCORD COMMUNITY</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand">DEV<span>FORGE</span></span>
+                <p>Building the future, one commit at a time. A 48-hour hackathon for creators and builders.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigate</h4>
+                <a href="#phase-00">Launch</a>
+                <a href="#phase-01">Briefing</a>
+                <a href="#phase-02">Tracks</a>
+                <a href="#phase-03">Schedule</a>
+                <a href="#phase-04">Sponsors</a>
+                <a href="#phase-05">Register</a>
+            </div>
+            <div class="footer-col">
+                <h4>Connect</h4>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter / X</a>
+                <a href="#">LinkedIn</a>
+                <a href="#">Discord</a>
+                <a href="mailto:devforge@yourcollege.edu">Email Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <a href="#">Code of Conduct</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms &amp; Conditions</a>
+                <a href="#">FAQ</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2026 DevForge · DHULE, INDIA · SVKM'IOT</div>
+            <div>Built for the Web Development CA · 3D Mission Control</div>
+        </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-event-name">
+        <div id="modal-panel">
+            <button id="modal-close" aria-label="Close manifest">✕</button>
+            <div class="m-idx" id="m-idx">TRACK 01/06</div>
+            <div class="m-name" id="modal-event-name">TRACK NAME</div>
+            <div class="m-tag" id="m-tag">DOMAIN</div>
+            <div class="m-desc" id="m-desc">Description.</div>
+            <div class="m-meta">
+                <div>
+                    <div class="mm-lab">Team</div>
+                    <div class="mm-val" id="m-format">—</div>
+                </div>
+                <div>
+                    <div class="mm-lab">Duration</div>
+                    <div class="mm-val" id="m-duration">—</div>
+                </div>
+                <div>
+                    <div class="mm-lab">Prize</div>
+                    <div class="mm-val" id="m-prize">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var EVENTS = [
+                {
+                    id: 'ai-ml', name: 'AI / ML', tag: 'Intelligence Track',
+                    desc: 'Build a model that predicts, generates, or understands. From NLP to computer vision — show us what your data can do.',
+                    format: 'Teams 2-4', duration: '48 Hrs', prize: '₹50,000'
+                },
+                {
+                    id: 'web3', name: 'Web3 & Blockchain', tag: 'Decentralized Track',
+                    desc: 'Smart contracts, dApps, tokenomics — build the next generation of trustless applications. Deploy on testnet.',
+                    format: 'Teams 2-4', duration: '48 Hrs', prize: '₹40,000'
+                },
+                {
+                    id: 'fullstack', name: 'Full Stack Web', tag: 'Application Track',
+                    desc: 'Full-featured web apps with real users. React, Node, databases, auth — ship a complete product.',
+                    format: 'Teams 2-4', duration: '48 Hrs', prize: '₹45,000'
+                },
+                {
+                    id: 'mobile', name: 'Mobile Apps', tag: 'On-the-go Track',
+                    desc: 'Flutter, React Native, or native — build a mobile experience that’s smooth, useful, and beautiful.',
+                    format: 'Teams 2-3', duration: '48 Hrs', prize: '₹30,000'
+                },
+                {
+                    id: 'devops', name: 'DevOps & Cloud', tag: 'Infrastructure Track',
+                    desc: 'Automation, observability, serverless — design a resilient system architecture and deploy it.',
+                    format: 'Teams 2-3', duration: '48 Hrs', prize: '₹30,000'
+                },
+                {
+                    id: 'open', name: 'Open Innovation', tag: 'Wildcard Track',
+                    desc: 'No boundaries. Build something new, experimental, or just plain cool. We want to see your vision.',
+                    format: 'Teams 1-4', duration: '48 Hrs', prize: '₹25,000'
+                }
+            ];
+
+            var LAUNCH_DATE = new Date('2026-05-01T09:00:00+05:30');
+            var PHASE_NAMES = ['LAUNCH', 'BRIEFING', 'TRACKS', 'SCHEDULE', 'SPONSORS', 'REGISTER'];
+
+            function $(s, c) { return (c || document).querySelector(s); }
+            function $all(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+            function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+            function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function lerpVec3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+            function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+            var isMobile = window.innerWidth < 768;
+
+            // preloader
+            document.documentElement.style.overflow = 'hidden';
+            (function preload() {
+                var bar = $('.pre-bar'), pctEl = $('#pre-pct-num'), pre = $('#preloader');
+                var p = 0;
+                var iv = setInterval(function () {
+                    p += Math.random() * 18 + 6;
+                    if (p >= 100) {
+                        p = 100; clearInterval(iv);
+                        bar.style.setProperty('--p', p + '%');
+                        pctEl.textContent = 100;
+                        setTimeout(function () { pre.classList.add('hide'); document.documentElement.style.overflow = ''; }, 280);
+                        return;
+                    }
+                    bar.style.setProperty('--p', p + '%');
+                    pctEl.textContent = Math.floor(p);
+                }, 140);
+            })();
+
+            // inject event cards
+            var podGrid = $('#pod-grid');
+            EVENTS.forEach(function (ev, i) {
+                var card = document.createElement('button');
+                card.className = 'pod-card';
+                card.setAttribute('data-id', ev.id);
+                card.innerHTML =
+                    '<div class="p-idx">TRACK 0' + (i + 1) + '</div>' +
+                    '<div class="p-name">' + ev.name + '</div>' +
+                    '<div class="p-tag">' + ev.tag + '</div>' +
+                    '<div class="p-meta"><span>' + ev.format + '</span><span>' + ev.duration + '</span></div>' +
+                    '<div class="p-arrow">↗</div>';
+                card.addEventListener('click', function () { openModal(ev.id); });
+                podGrid.appendChild(card);
+            });
+
+            // cursor
+            var cursorEl = $('#cursor');
+            if (!isTouch) {
+                var cx = 0, cy = 0, dx = 0, dy = 0;
+                window.addEventListener('mousemove', function (e) { cx = e.clientX; cy = e.clientY; });
+                (function curLoop() {
+                    dx = lerp(dx, cx, 0.22); dy = lerp(dy, cy, 0.22);
+                    cursorEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+                    requestAnimationFrame(curLoop);
+                })();
+                document.addEventListener('mouseover', function (e) {
+                    if (e.target.closest('a, button, .pod-card, [data-cursor]')) cursorEl.classList.add('is-active');
+                });
+                document.addEventListener('mouseout', function (e) {
+                    if (e.target.closest('a, button, .pod-card, [data-cursor]')) cursorEl.classList.remove('is-active');
+                });
+            }
+
+            // HUD clock
+            function tickClock() {
+                var el = $('#hud-clock');
+                if (!el) return;
+                el.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' });
+            }
+            tickClock(); setInterval(tickClock, 1000);
+
+            // COUNTDOWN
+            function tickCountdown() {
+                var now = new Date().getTime();
+                var diff = LAUNCH_DATE.getTime() - now;
+                if (diff < 0) diff = 0;
+                var d = Math.floor(diff / 86400000);
+                var h = Math.floor((diff % 86400000) / 3600000);
+                var m = Math.floor((diff % 3600000) / 60000);
+                var s = Math.floor((diff % 60000) / 1000);
+                document.getElementById('cd-d').textContent = pad(d);
+                document.getElementById('cd-h').textContent = pad(h);
+                document.getElementById('cd-m').textContent = pad(m);
+                document.getElementById('cd-s').textContent = pad(s);
+            }
+            tickCountdown();
+            setInterval(tickCountdown, 1000);
+
+            // telemetry
+            function tickTelemetry() {
+                document.getElementById('tm-teams').textContent = (120 + Math.floor(Math.random() * 30)) + '+';
+                document.getElementById('tm-hackers').textContent = (500 + Math.floor(Math.random() * 150)) + '+';
+                document.getElementById('tm-mentors').textContent = (24 + Math.floor(Math.random() * 6));
+                document.getElementById('tm-tracks').textContent = 6;
+            }
+            tickTelemetry(); setInterval(tickTelemetry, 3000);
+
+            // reveal on scroll
+            var revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (en.isIntersecting) { en.target.classList.add('in'); revealObserver.unobserve(en.target); }
+                });
+            }, { threshold: 0.18 });
+            $all('.reveal').forEach(function (el) { revealObserver.observe(el); });
+
+            // phase nav + scroll hud
+            var sections = $all('.phase');
+            var navButtons = $all('#phase-nav button');
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = document.getElementById(btn.getAttribute('data-target'));
+                    if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+                    closeMobileNav();
+                });
+            });
+
+            // ===== FIXED NAVBAR LINKS =====
+            var navLinks = document.querySelectorAll('.nav-links a:not(.nav-cta)');
+            var navCta = document.querySelector('.nav-cta');
+            var hamburgerBtn = document.getElementById('hamburgerBtn');
+            var navLinksContainer = document.getElementById('navLinks');
+
+            function closeMobileNav() {
+                if (navLinksContainer) navLinksContainer.classList.remove('open');
+                if (hamburgerBtn) hamburgerBtn.classList.remove('open');
+            }
+
+            // Hamburger toggle
+            if (hamburgerBtn) {
+                hamburgerBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    this.classList.toggle('open');
+                    if (navLinksContainer) navLinksContainer.classList.toggle('open');
+                });
+            }
+
+            // Nav links click handler
+            navLinks.forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var targetId = this.getAttribute('href');
+                    if (targetId && targetId.startsWith('#')) {
+                        var target = document.querySelector(targetId);
+                        if (target) {
+                            target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+                            closeMobileNav();
+                            // update active state
+                            navLinks.forEach(function (l) { l.classList.remove('active'); });
+                            this.classList.add('active');
+                        }
+                    }
+                });
+            });
+
+            // CTA button scroll
+            if (navCta) {
+                navCta.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var target = document.querySelector('#phase-05');
+                    if (target) {
+                        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+                        closeMobileNav();
+                    }
+                });
+            }
+
+            // Close mobile nav on outside click
+            document.addEventListener('click', function (e) {
+                if (navLinksContainer && navLinksContainer.classList.contains('open')) {
+                    if (!navLinksContainer.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                        closeMobileNav();
+                    }
+                }
+            });
+
+            function updateNavLinks() {
+                var scrollY = window.scrollY + 120;
+                sections.forEach(function (sec, i) {
+                    var top = sec.offsetTop;
+                    var height = sec.offsetHeight;
+                    if (scrollY >= top && scrollY < top + height) {
+                        navLinks.forEach(function (link) { link.classList.remove('active'); });
+                        if (navLinks[i]) navLinks[i].classList.add('active');
+                    }
+                });
+            }
+
+            function getScrollProgress() {
+                var max = document.documentElement.scrollHeight - window.innerHeight;
+                if (max <= 0) return 0;
+                return clamp(window.scrollY / max, 0, 1);
+            }
+
+            function updateScrollHUD() {
+                var p = getScrollProgress();
+                var fill = $('#scroll-rail-fill');
+                if (fill) fill.style.width = (p * 100) + '%';
+                var pctEl = $('#hud-scroll-pct');
+                if (pctEl) pctEl.textContent = Math.round(p * 100) + '%';
+
+                var vh = window.innerHeight, mid = vh / 2;
+                var activeIdx = 0, bestDist = Infinity;
+                sections.forEach(function (sec, i) {
+                    var r = sec.getBoundingClientRect();
+                    var center = r.top + r.height / 2;
+                    var dist = Math.abs(center - mid);
+                    if (dist < bestDist) { bestDist = dist; activeIdx = i; }
+                });
+                $('#hud-phase').textContent = pad(activeIdx);
+                $('#hud-phase-name').textContent = PHASE_NAMES[activeIdx] || '';
+                navButtons.forEach(function (b, i) { b.classList.toggle('active', i === activeIdx); });
+                updateNavLinks();
+                return p;
+            }
+
+            // modal
+            var overlay = $('#modal-overlay');
+            var lastFocused = null;
+            window.openModal = function (id) {
+                var idx = EVENTS.findIndex(function (e) { return e.id === id; });
+                if (idx === -1) return;
+                var ev = EVENTS[idx];
+                $('#m-idx').textContent = 'TRACK 0' + (idx + 1) + '/06';
+                $('#modal-event-name').textContent = ev.name;
+                $('#m-tag').textContent = ev.tag;
+                $('#m-desc').textContent = ev.desc;
+                $('#m-format').textContent = ev.format;
+                $('#m-duration').textContent = ev.duration;
+                $('#m-prize').textContent = ev.prize;
+                lastFocused = document.activeElement;
+                overlay.classList.add('active');
+                setTimeout(function () { $('#modal-close').focus(); }, 50);
+            };
+            function closeModal() { overlay.classList.remove('active'); if (lastFocused && lastFocused.focus) lastFocused.focus(); }
+            $('#modal-close').addEventListener('click', closeModal);
+            overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+            // ============================================================
+            // 3D SCENE
+            // ============================================================
+            var sceneReady = false;
+            var camera, renderer, scene, rocket, station, camTargetPos, camTargetLook, currentLook;
+            var podMeshes = [];
+            var clockT = 0;
+            var launched = false;
+
+            var PATH = [
+                { t: 0.00, pos: [0, 2.2, 11], look: [0, 3, 0] },
+                { t: 0.10, pos: [1.2, 4.5, 14], look: [1, 4, 2] },
+                { t: 0.22, pos: [3, 8, 20], look: [4, 6, -2] },
+                { t: 0.38, pos: [8, 9, 14], look: [14, 5, -12] },
+                { t: 0.52, pos: [22, 5, -4], look: [18, 4, -28] },
+                { t: 0.65, pos: [18, 5, -28], look: [20, 4, -34] },
+                { t: 0.78, pos: [4, 12, 8], look: [8, 2, -38] },
+                { t: 0.88, pos: [-10, 9, 2], look: [-18, 6, -56] },
+                { t: 1.00, pos: [0, 2.6, 8], look: [0, 4, -4] }
+            ];
+            var STATION_POS = [20, 4, -34];
+            var PLANET_POS = [38, 12, -85];
+
+            function buildRocket() {
+                var g = new THREE.Group();
+                var bodyMat = new THREE.MeshStandardMaterial({ color: 0xd8dee8, metalness: 0.45, roughness: 0.35 });
+                var accentMat = new THREE.MeshStandardMaterial({ color: 0xf77f00, emissive: 0xf77f00, emissiveIntensity: 0.35 });
+                var glassMat = new THREE.MeshStandardMaterial({ color: 0x00e6c8, emissive: 0x00e6c8, emissiveIntensity: 0.7 });
+                var darkMat = new THREE.MeshStandardMaterial({ color: 0x2a3040, metalness: 0.6, roughness: 0.3 });
+                var nose = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 16), bodyMat);
+                nose.position.y = 2.7; g.add(nose);
+                var body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 3.2, 16), bodyMat);
+                body.position.y = 0.8; g.add(body);
+                var win = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), glassMat);
+                win.position.set(0, 1.4, 0.58); g.add(win);
+                var stripe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.25, 16), accentMat);
+                stripe1.position.y = -0.1; g.add(stripe1);
+                var stripe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.15, 16), darkMat);
+                stripe2.position.y = 0.5; g.add(stripe2);
+                for (var i = 0; i < 4; i++) {
+                    var fin = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.0, 4), accentMat);
+                    fin.position.y = -0.8;
+                    var ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+                    fin.position.x = Math.cos(ang) * 0.58;
+                    fin.position.z = Math.sin(ang) * 0.58;
+                    fin.rotation.x = Math.PI / 2.2;
+                    fin.rotation.z = ang;
+                    g.add(fin);
+                }
+                var nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.7, 0.4, 12), darkMat);
+                nozzle.position.y = -1.0;
+                g.add(nozzle);
+                return g;
+            }
+
+            function buildStation() {
+                var g = new THREE.Group();
+                var ringMat = new THREE.MeshStandardMaterial({ color: 0x1c2538, metalness: 0.7, roughness: 0.3, emissive: 0x0d1b22, emissiveIntensity: 0.2 });
+                var coreMat = new THREE.MeshStandardMaterial({ color: 0x232c40, metalness: 0.5, roughness: 0.4, emissive: 0x00e6c8, emissiveIntensity: 0.1 });
+                var ring = new THREE.Mesh(new THREE.TorusGeometry(7, 0.3, 12, 56), ringMat);
+                g.add(ring);
+                var innerRing = new THREE.Mesh(new THREE.TorusGeometry(5.5, 0.15, 8, 48), ringMat);
+                innerRing.rotation.x = Math.PI / 3;
+                g.add(innerRing);
+                var core = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2.8, 12), coreMat);
+                g.add(core);
+                var glow = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.06, 8, 32),
+                    new THREE.MeshBasicMaterial({ color: 0x00e6c8, transparent: true, opacity: 0.6 }));
+                glow.position.y = 0;
+                g.add(glow);
+                var colors = [0xf77f00, 0x00e6c8, 0xf77f00, 0x00e6c8, 0xf77f00, 0x00e6c8];
+                for (var i = 0; i < 6; i++) {
+                    var ang2 = (i / 6) * Math.PI * 2;
+                    var pod = new THREE.Mesh(
+                        new THREE.OctahedronGeometry(0.9, 0),
+                        new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.3 })
+                    );
+                    pod.position.set(Math.cos(ang2) * 7.2, Math.sin(ang2 * 1.8) * 0.8, Math.sin(ang2) * 7.2);
+                    pod.userData.id = EVENTS[i].id;
+                    pod.userData.angle = ang2;
+                    g.add(pod);
+                    podMeshes.push(pod);
+                    var spoke = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.035, 0.035, 7.2, 4),
+                        new THREE.MeshBasicMaterial({ color: 0x3a4a66 })
+                    );
+                    spoke.position.copy(pod.position).multiplyScalar(0.5);
+                    spoke.lookAt(pod.position);
+                    spoke.rotateX(Math.PI / 2);
+                    g.add(spoke);
+                }
+                return g;
+            }
+
+            function createThrusterParticles() {
+                var count = 350;
+                var positions = new Float32Array(count * 3);
+                var colors = new Float32Array(count * 3);
+                var sizes = new Float32Array(count);
+                var velocities = [];
+                var lifetimes = [];
+                for (var i = 0; i < count; i++) {
+                    positions[i * 3] = 0; positions[i * 3 + 1] = -10; positions[i * 3 + 2] = 0;
+                    colors[i * 3] = 1.0; colors[i * 3 + 1] = 0.6 + Math.random() * 0.3; colors[i * 3 + 2] = 0.1;
+                    sizes[i] = 0.15 + Math.random() * 0.3;
+                    velocities.push({ x: (Math.random() - 0.5) * 0.02, y: -0.08 - Math.random() * 0.06, z: (Math.random() - 0.5) * 0.02 });
+                    lifetimes.push(0);
+                }
+                var geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+                var mat = new THREE.PointsMaterial({
+                    size: 0.25,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.9,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                    sizeAttenuation: true
+                });
+                var points = new THREE.Points(geo, mat);
+                var group = new THREE.Group();
+                group.add(points);
+                group.position.set(0, -1.2, 0);
+                return { group: group, points: points, geo: geo, velocities: velocities, lifetimes: lifetimes, count: count };
+            }
+
+            function buildStarfield(count) {
+                var positions = new Float32Array(count * 3);
+                var colors = new Float32Array(count * 3);
+                for (var i = 0; i < count; i++) {
+                    var r = 60 + Math.random() * 180;
+                    var theta = Math.random() * Math.PI * 2;
+                    var phi = Math.acos((Math.random() * 2) - 1);
+                    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = r * Math.cos(phi);
+                    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) - 20;
+                    var c = 0.7 + Math.random() * 0.3;
+                    var tint = Math.random();
+                    if (tint > 0.8) { colors[i * 3] = 0.9; colors[i * 3 + 1] = 0.7; colors[i * 3 + 2] = 0.5; }
+                    else if (tint > 0.6) { colors[i * 3] = 0.6; colors[i * 3 + 1] = 0.8; colors[i * 3 + 2] = 1.0; }
+                    else { colors[i * 3] = c; colors[i * 3 + 1] = c; colors[i * 3 + 2] = c; }
+                }
+                var geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                var mat = new THREE.PointsMaterial({ size: 0.9, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true });
+                return new THREE.Points(geo, mat);
+            }
+
+            function buildPlanet() {
+                var group = new THREE.Group();
+                var geo = new THREE.IcosahedronGeometry(6, 3);
+                var mat = new THREE.MeshStandardMaterial({ color: 0x2a4a7a, roughness: 0.7, metalness: 0.1, emissive: 0x1a2a4a, emissiveIntensity: 0.1 });
+                var planet = new THREE.Mesh(geo, mat);
+                group.add(planet);
+                var glowGeo = new THREE.IcosahedronGeometry(6.6, 2);
+                var glowMat = new THREE.MeshBasicMaterial({ color: 0x00e6c8, transparent: true, opacity: 0.08, wireframe: true });
+                var glow = new THREE.Mesh(glowGeo, glowMat);
+                group.add(glow);
+                var ring = new THREE.Mesh(
+                    new THREE.RingGeometry(8.5, 11, 64),
+                    new THREE.MeshBasicMaterial({ color: 0x00e6c8, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+                );
+                ring.rotation.x = Math.PI / 2.5;
+                group.add(ring);
+                group.position.set(PLANET_POS[0], PLANET_POS[1], PLANET_POS[2]);
+                group.userData.planet = planet;
+                group.userData.glow = glow;
+                return group;
+            }
+
+            function initScene() {
+                var canvas = $('#bg-canvas');
+                if (!canvas) return;
+                renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.2;
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x0a0c10);
+                scene.fog = new THREE.FogExp2(0x0a0c10, 0.008);
+                camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 400);
+                camera.position.set(PATH[0].pos[0], PATH[0].pos[1], PATH[0].pos[2]);
+                camTargetPos = camera.position.clone();
+                currentLook = new THREE.Vector3(PATH[0].look[0], PATH[0].look[1], PATH[0].look[2]);
+                camTargetLook = currentLook.clone();
+
+                var ambient = new THREE.AmbientLight(0x1c2540, 0.5);
+                scene.add(ambient);
+                var key = new THREE.DirectionalLight(0xffeedd, 1.2);
+                key.position.set(20, 30, 20);
+                scene.add(key);
+                var fill = new THREE.DirectionalLight(0x4488ff, 0.3);
+                fill.position.set(-20, 10, -30);
+                scene.add(fill);
+                var rim = new THREE.PointLight(0x00e6c8, 0.4, 60);
+                rim.position.set(STATION_POS[0], STATION_POS[1] + 8, STATION_POS[2]);
+                scene.add(rim);
+
+                var pad = new THREE.Mesh(
+                    new THREE.CylinderGeometry(3.5, 4.0, 0.3, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x12141c, metalness: 0.6, roughness: 0.5, emissive: 0xf77f00, emissiveIntensity: 0.05 })
+                );
+                pad.position.set(0, -1.6, 0);
+                scene.add(pad);
+                var padRing = new THREE.Mesh(
+                    new THREE.RingGeometry(2.8, 3.1, 48),
+                    new THREE.MeshBasicMaterial({ color: 0xf77f00, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+                );
+                padRing.rotation.x = -Math.PI / 2;
+                padRing.position.y = -1.45;
+                scene.add(padRing);
+
+                rocket = buildRocket();
+                rocket.position.set(0, 0, 0);
+                scene.add(rocket);
+
+                var thruster = createThrusterParticles();
+                thruster.group.position.set(0, -1.8, 0);
+                scene.add(thruster.group);
+                window.thrusterData = thruster;
+
+                station = buildStation();
+                station.position.set(STATION_POS[0], STATION_POS[1], STATION_POS[2]);
+                scene.add(station);
+
+                var planetGroup = buildPlanet();
+                scene.add(planetGroup);
+                window.planetGroup = planetGroup;
+
+                var stars = buildStarfield(isMobile ? 1500 : 3000);
+                scene.add(stars);
+
+                var astGroup = new THREE.Group();
+                var astMat = new THREE.MeshStandardMaterial({ color: 0x40485c, roughness: 0.8, metalness: 0.1 });
+                for (var i = 0; i < (isMobile ? 12 : 20); i++) {
+                    var s = 0.3 + Math.random() * 0.7;
+                    var m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), astMat);
+                    m.position.set(
+                        (Math.random() - 0.5) * 40 + 10,
+                        (Math.random() - 0.3) * 12 + 2,
+                        -Math.random() * 70 - 10
+                    );
+                    m.userData.spin = (Math.random() - 0.5) * 0.008;
+                    astGroup.add(m);
+                }
+                scene.add(astGroup);
+                window.astGroup = astGroup;
+
+                sceneReady = true;
+            }
+
+            function updateThruster(rocketPos, active) {
+                var data = window.thrusterData;
+                if (!data) return;
+                var pos = data.geo.attributes.position.array;
+                var colors = data.geo.attributes.color.array;
+                if (active && !reduceMotion) {
+                    for (var i = 0; i < 6; i++) {
+                        var idx = Math.floor(Math.random() * data.count);
+                        if (data.lifetimes[idx] <= 0) {
+                            pos[idx * 3] = (Math.random() - 0.5) * 0.4;
+                            pos[idx * 3 + 1] = -0.4 - Math.random() * 0.3;
+                            pos[idx * 3 + 2] = (Math.random() - 0.5) * 0.4;
+                            colors[idx * 3] = 1.0;
+                            colors[idx * 3 + 1] = 0.4 + Math.random() * 0.4;
+                            colors[idx * 3 + 2] = 0.1;
+                            data.lifetimes[idx] = 1.0 + Math.random() * 0.5;
+                            data.velocities[idx] = { x: (Math.random() - 0.5) * 0.03, y: -0.12 - Math.random() * 0.08, z: (Math.random() - 0.5) * 0.03 };
+                        }
+                    }
+                }
+                for (var i = 0; i < data.count; i++) {
+                    if (data.lifetimes[i] > 0) {
+                        pos[i * 3] += data.velocities[i].x;
+                        pos[i * 3 + 1] += data.velocities[i].y;
+                        pos[i * 3 + 2] += data.velocities[i].z;
+                        data.lifetimes[i] -= 0.016;
+                        colors[i * 3 + 1] *= 0.998;
+                        colors[i * 3 + 2] *= 0.997;
+                        if (data.lifetimes[i] < 0) data.lifetimes[i] = 0;
+                    } else {
+                        pos[i * 3 + 1] = -10;
+                    }
+                }
+                data.geo.attributes.position.needsUpdate = true;
+                data.geo.attributes.color.needsUpdate = true;
+                data.group.position.set(rocketPos.x, rocketPos.y - 1.8, rocketPos.z);
+            }
+
+            function updateCameraPath(p) {
+                var i = 0;
+                while (i < PATH.length - 2 && p > PATH[i + 1].t) i++;
+                var a = PATH[i], b = PATH[i + 1];
+                var span = (b.t - a.t) || 1;
+                var lt = clamp((p - a.t) / span, 0, 1);
+                var e = easeInOut(lt);
+                var pos = lerpVec3(a.pos, b.pos, e);
+                var look = lerpVec3(a.look, b.look, e);
+                camTargetPos.set(pos[0], pos[1], pos[2]);
+                camTargetLook.set(look[0], look[1], look[2]);
+            }
+
+            function updateRocketTravel(p) {
+                var travelP = clamp(p / 0.55, 0, 1);
+                var e = easeInOut(travelP);
+                var pos = lerpVec3([0, 0, 0], STATION_POS, e);
+                rocket.position.set(pos[0], pos[1] + Math.sin(clockT * 0.7) * 0.08, pos[2]);
+                rocket.rotation.z = Math.sin(clockT * 0.5) * 0.03;
+                rocket.rotation.x = lerp(0, -0.15, e * 0.3);
+                return pos;
+            }
+
+            var lastProgress = 0;
+            var hoverPod = null;
+
+            function renderLoop() {
+                requestAnimationFrame(renderLoop);
+                if (!sceneReady) return;
+                clockT += 0.016;
+                var p = lastProgress;
+                updateCameraPath(p);
+                var damp = reduceMotion ? 1 : 0.055;
+                camera.position.lerp(camTargetPos, damp);
+                currentLook.lerp(camTargetLook, damp);
+                camera.lookAt(currentLook);
+                var rocketPos = updateRocketTravel(p);
+                var thrusterActive = p > 0.02 && p < 0.85;
+                updateThruster(rocketPos, thrusterActive);
+                if (station) station.rotation.y += 0.0018;
+                if (window.planetGroup) {
+                    window.planetGroup.rotation.y += 0.0008;
+                    window.planetGroup.rotation.x += 0.0003;
+                    if (window.planetGroup.userData.glow) window.planetGroup.userData.glow.rotation.x += 0.001;
+                }
+                if (window.astGroup) {
+                    window.astGroup.children.forEach(function (a) { a.rotation.x += a.userData.spin; a.rotation.y += a.userData.spin; });
+                }
+                podMeshes.forEach(function (pod) {
+                    var target = (hoverPod === pod) ? 1.4 : 1.0;
+                    pod.scale.setScalar(lerp(pod.scale.x, target, 0.12));
+                    pod.position.y += Math.sin(clockT * 1.2 + pod.userData.angle) * 0.0006;
+                });
+                renderer.render(scene, camera);
+            }
+
+            function bindRaycast() {
+                var raycaster = new THREE.Raycaster();
+                var mouse = new THREE.Vector2(2, 2);
+                var canvas = $('#bg-canvas');
+                canvas.style.pointerEvents = 'none';
+                function setFromEvent(e) {
+                    var x = (e.clientX !== undefined) ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+                    var y = (e.clientY !== undefined) ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+                    mouse.x = (x / window.innerWidth) * 2 - 1;
+                    mouse.y = -(y / window.innerHeight) * 2 + 1;
+                }
+                if (!isTouch) {
+                    window.addEventListener('mousemove', function (e) {
+                        setFromEvent(e);
+                        if (!sceneReady) return;
+                        raycaster.setFromCamera(mouse, camera);
+                        var hits = raycaster.intersectObjects(podMeshes, false);
+                        if (hits.length) {
+                            hoverPod = hits[0].object;
+                            document.body.style.cursor = 'pointer';
+                            if (cursorEl) cursorEl.classList.add('is-active');
+                        } else {
+                            hoverPod = null;
+                            document.body.style.cursor = '';
+                        }
+                    });
+                }
+                window.addEventListener('click', function (e) {
+                    if (!sceneReady) return;
+                    setFromEvent(e);
+                    raycaster.setFromCamera(mouse, camera);
+                    var hits = raycaster.intersectObjects(podMeshes, false);
+                    if (hits.length) { openModal(hits[0].object.userData.id); }
+                });
+            }
+
+            try {
+                if (window.THREE) {
+                    initScene();
+                    bindRaycast();
+                    requestAnimationFrame(renderLoop);
+                }
+            } catch (e) { console.warn('3D unavailable', e); }
+
+            window.addEventListener('scroll', function () {
+                lastProgress = updateScrollHUD();
+                if (lastProgress > 0.01) launched = true;
+            }, { passive: true });
+
+            window.addEventListener('resize', function () {
+                if (!camera || !renderer) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            updateScrollHUD();
+
+        })();
+    </script>
+</body>
+
+</html>
